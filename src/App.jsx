@@ -2,6 +2,21 @@ import { useEffect, useState } from 'react'
 import emailjs from '@emailjs/browser'
 import './App.css'
 
+const profile = {
+  name: 'Vaddi Gowtham',
+  shortName: 'Gowtham',
+  role: 'Front-End UI & React Developer',
+  location: 'Hyderabad, India',
+  email: 'gowthamvaddi143@gmail.com',
+  phone: '+91 81795 49120',
+  phoneHref: 'tel:+918179549120',
+  resumeHref: '/GOWTHAM_RESUME%20%283%29.pdf',
+  resumeFileName: 'Vaddi-Gowtham-Resume.pdf',
+  github: 'https://github.com/gowthamvaddi143-pixel',
+  // Replace with your personal LinkedIn profile URL (e.g. https://www.linkedin.com/in/your-handle/)
+  linkedin: 'https://www.linkedin.com/',
+}
+
 const navigation = [
   ['About', 'about'],
   ['Skills', 'skills'],
@@ -9,22 +24,43 @@ const navigation = [
   ['Contact', 'contact'],
 ]
 
+const heroExpertise = [
+  'HTML5',
+  'CSS3',
+  'JavaScript',
+  'TypeScript',
+  'React.js',
+  'Redux',
+  'Bootstrap',
+  'Tailwind CSS',
+]
+
 const skillGroups = [
   {
     icon: 'bi-window',
-    title: 'Frontend UI',
+    title: 'Front-End UI & React',
     className: 'skill-card--primary',
-    skills: ['HTML5', 'CSS3', 'JavaScript (ES6+)', 'TypeScript', 'React.js', 'Bootstrap', 'Tailwind CSS'],
+    skills: [
+      'HTML5',
+      'CSS3',
+      'JavaScript (ES6+)',
+      'TypeScript',
+      'React.js',
+      'Redux',
+      'Axios',
+      'Bootstrap',
+      'Tailwind CSS',
+    ],
   },
   {
     icon: 'bi-braces',
-    title: 'Backend (secondary)',
+    title: 'Backend & APIs',
     className: 'skill-card--secondary',
-    skills: ['Node.js', 'Express.js', 'REST APIs', 'MongoDB', 'MySQL'],
+    skills: ['Node.js', 'Express.js', 'REST APIs', 'MongoDB'],
   },
   {
     icon: 'bi-tools',
-    title: 'Tools',
+    title: 'Tools & Workflow',
     className: 'skill-card--tools',
     skills: ['Git', 'GitHub', 'VS Code', 'Postman'],
   },
@@ -36,8 +72,8 @@ const projects = [
     icon: 'bi-grid-1x2',
     title: 'UI Gallery',
     description:
-      'A collection of responsive interface experiments focused on thoughtful layouts and reusable components.',
-    technologies: ['React', 'JavaScript', 'CSS'],
+      'A collection of responsive interface experiments focused on thoughtful layouts, clean typography, and reusable React components.',
+    technologies: ['React.js', 'JavaScript', 'CSS3', 'Bootstrap'],
     variant: 'project-card--lavender',
     demoLink: null,
     repository: null,
@@ -45,10 +81,10 @@ const projects = [
   {
     number: '02',
     icon: 'bi-check2-square',
-    title: 'To Do Application',
+    title: 'To-Do Application',
     description:
-      'A responsive task manager with create, read, update, and delete actions, plus shared app state.',
-    technologies: ['React', 'Redux', 'REST APIs'],
+      'A responsive task manager with full create, read, update, and delete workflows powered by Redux global state and REST API integration.',
+    technologies: ['React.js', 'Redux', 'Axios', 'REST APIs'],
     variant: 'project-card--peach',
     demoLink: null,
     repository: 'https://github.com/gowthamvaddi143-pixel/react-task-manager',
@@ -58,13 +94,46 @@ const projects = [
     icon: 'bi-play-btn',
     title: 'React Video App',
     description:
-      'A video-sharing experience with separate admin and user flows, comments, likes, and video management.',
-    technologies: ['React', 'Hooks', 'MongoDB', 'REST APIs'],
+      'A video-sharing web app with separate admin and user flows, video CRUD management, likes, comments, and MongoDB persistence.',
+    technologies: ['React.js', 'Hooks', 'REST APIs', 'MongoDB'],
     variant: 'project-card--blue',
     demoLink: null,
     repository: 'https://github.com/gowthamvaddi143-pixel/video-project',
   },
 ]
+
+function SocialLinks({ className = '', showLabels = false }) {
+  return (
+    <div className={`social-links ${className}`.trim()} aria-label="Social profiles">
+      {showLabels && <span className="social-links-label">Connect with me</span>}
+      <a
+        href={profile.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="GitHub profile"
+        title="GitHub"
+      >
+        <i className="bi bi-github" aria-hidden="true" />
+      </a>
+      <a
+        href={profile.linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="LinkedIn profile"
+        title="LinkedIn"
+      >
+        <i className="bi bi-linkedin" aria-hidden="true" />
+      </a>
+      <a
+        href={`mailto:${profile.email}`}
+        aria-label={`Email ${profile.email}`}
+        title={profile.email}
+      >
+        <i className="bi bi-envelope" aria-hidden="true" />
+      </a>
+    </div>
+  )
+}
 
 function SectionHeading({ eyebrow, title, description }) {
   return (
@@ -81,10 +150,20 @@ function NavigationBar() {
   const [activeSection, setActiveSection] = useState('')
 
   useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') setIsMenuOpen(false)
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [])
+
+  useEffect(() => {
     if (!('IntersectionObserver' in window)) return undefined
 
-    const sections = navigation
-      .map(([, section]) => document.getElementById(section))
+    const observedIds = ['home', ...navigation.map(([, section]) => section)]
+    const sections = observedIds
+      .map((id) => document.getElementById(id))
       .filter(Boolean)
 
     const observer = new IntersectionObserver(
@@ -93,9 +172,12 @@ function NavigationBar() {
           .filter((entry) => entry.isIntersecting)
           .sort((first, second) => second.intersectionRatio - first.intersectionRatio)
 
-        if (visibleSections[0]) setActiveSection(visibleSections[0].target.id)
+        if (visibleSections[0]) {
+          const id = visibleSections[0].target.id
+          setActiveSection(id === 'home' ? '' : id)
+        }
       },
-      { rootMargin: '-20% 0px -65% 0px', threshold: [0, 0.2, 0.5] },
+      { rootMargin: '-20% 0px -60% 0px', threshold: [0, 0.2, 0.5] },
     )
 
     sections.forEach((section) => observer.observe(section))
@@ -106,8 +188,8 @@ function NavigationBar() {
     <header className="site-header">
       <nav className="navbar navbar-expand-lg container" aria-label="Main navigation">
         <a className="navbar-brand brand-mark" href="#home" onClick={() => setIsMenuOpen(false)}>
-          <img className="brand-icon" src="/logo.jpg" alt="" />
-          <span>GowthaM<span className="brand-dot">.</span></span>
+          <img className="brand-icon" src="/logo.jpg" width="35" height="35" alt="" />
+          <span>{profile.shortName}<span className="brand-dot">.</span></span>
         </a>
         <button
           className="navbar-toggler menu-toggle"
@@ -137,8 +219,13 @@ function NavigationBar() {
               </li>
             ))}
             <li className="nav-item">
-              <a className="btn btn-dark nav-contact" href="#contact" onClick={() => setIsMenuOpen(false)}>
-                Let&apos;s talk <i className="bi bi-arrow-up-right" aria-hidden="true" />
+              <a
+                className="btn btn-dark nav-contact"
+                href={profile.resumeHref}
+                download={profile.resumeFileName}
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Resume <i className="bi bi-download" aria-hidden="true" />
               </a>
             </li>
           </ul>
@@ -155,21 +242,18 @@ function HeroSection() {
         <div className="hero-copy">
           <span className="availability">
             <span className="availability-dot" />
-            Open to opportunities
+            Open to Front-End UI &amp; React opportunities
           </span>
           <p className="hero-intro">Hello, I&apos;m</p>
-          <h1>Vaddi<br /><span>Gowtham.</span></h1>
-          <p className="hero-role">Frontend UI Developer <span aria-hidden="true">·</span> React Developer</p>
+          <h1>Vaddi<br /><span>{profile.shortName}.</span></h1>
+          <p className="hero-role">{profile.role}</p>
           <p className="hero-tagline">
-            I build polished, responsive interfaces with React, thoughtful details, and a focus on the people using them.
+            I craft clean, responsive, and user-friendly web interfaces using React.js, modern JavaScript, and thoughtful UI engineering.
           </p>
-          <ul className="hero-expertise" aria-label="Frontend expertise">
-            <li>HTML5</li>
-            <li>CSS3</li>
-            <li>JavaScript</li>
-            <li>TypeScript</li>
-            <li>React.js</li>
-            <li>Bootstrap</li>
+          <ul className="hero-expertise" aria-label="Core front-end skills">
+            {heroExpertise.map((skill) => (
+              <li key={skill}>{skill}</li>
+            ))}
           </ul>
           <div className="hero-actions">
             <a className="btn btn-dark btn-lg primary-button" href="#projects">
@@ -177,54 +261,46 @@ function HeroSection() {
             </a>
             <a
               className="btn btn-outline-dark btn-lg resume-button"
-              href="/GOWTHAM_RESUME%20%283%29.pdf"
-              download
+              href={profile.resumeHref}
+              download={profile.resumeFileName}
             >
-              Resume <i className="bi bi-download" aria-hidden="true" />
+              Download Resume <i className="bi bi-download" aria-hidden="true" />
             </a>
           </div>
-          <div className="hero-socials" aria-label="Social profiles">
-            <span>Find me on</span>
-            <a href="https://github.com/" target="_blank" rel="noreferrer" aria-label="GitHub">
-              <i className="bi bi-github" aria-hidden="true" />
-            </a>
-            <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn">
-              <i className="bi bi-linkedin" aria-hidden="true" />
-            </a>
-          </div>
+          <SocialLinks className="hero-socials" showLabels />
         </div>
-        <div className="hero-art" aria-label="A preview of a code editor" role="img">
+        <div className="hero-art" aria-label="Code editor preview introducing Vaddi Gowtham as a Front-End UI and React Developer" role="img">
           <div className="hero-orbit hero-orbit--one" />
           <div className="hero-orbit hero-orbit--two" />
           <div className="code-window">
             <div className="code-window-bar">
               <span /><span /><span />
-              <small>about-me.jsx</small>
+              <small>developer.jsx</small>
             </div>
             <div className="code-content">
               <div><span className="code-muted">01</span> <span className="code-purple">const</span> developer = {'{'}</div>
-              <div><span className="code-muted">02</span> &nbsp;name: <span className="code-green">&apos;Gowtham&apos;</span>,</div>
-              <div><span className="code-muted">03</span> &nbsp;focus: <span className="code-green">&apos;React&apos;</span>,</div>
-              <div><span className="code-muted">04</span> &nbsp;building: <span className="code-green">&apos;for people&apos;</span></div>
+              <div><span className="code-muted">02</span> &nbsp;name: <span className="code-green">&apos;{profile.name}&apos;</span>,</div>
+              <div><span className="code-muted">03</span> &nbsp;role: <span className="code-green">&apos;Front-End UI &amp; React&apos;</span>,</div>
+              <div><span className="code-muted">04</span> &nbsp;stack: <span className="code-green">&apos;React · Redux · TS&apos;</span></div>
               <div><span className="code-muted">05</span> {'}'}</div>
               <div className="code-spacer" />
               <div><span className="code-muted">06</span> <span className="code-purple">export default</span> developer</div>
             </div>
             <div className="code-window-footer">
-              <span><i className="bi bi-check-circle-fill" aria-hidden="true" /> All systems go</span>
-              <span>React · JavaScript</span>
+              <span><i className="bi bi-check-circle-fill" aria-hidden="true" /> Ready to build</span>
+              <span>React · UI Engineering</span>
             </div>
           </div>
           <div className="floating-note floating-note--top">
             <i className="bi bi-lightning-charge-fill" aria-hidden="true" />
-            Built with curiosity
+            Clean &amp; responsive UI
           </div>
           <div className="floating-note floating-note--bottom">
             <span className="mini-avatar">G</span>
             <span>Based in<br /><strong>Hyderabad, IN</strong></span>
           </div>
-          <span className="art-spark art-spark--one">✳</span>
-          <span className="art-spark art-spark--two">✳</span>
+          <span className="art-spark art-spark--one" aria-hidden="true">✳</span>
+          <span className="art-spark art-spark--two" aria-hidden="true">✳</span>
         </div>
       </div>
       <a className="scroll-cue" href="#about"><span /> Scroll to explore</a>
@@ -236,20 +312,32 @@ function AboutSection() {
   return (
     <section className="section section-about" id="about">
       <div className="container about-grid">
-        <SectionHeading eyebrow="A little about me" title={<>Curious by nature.<br />Developer by choice.</>} />
+        <SectionHeading
+          eyebrow="About me"
+          title={<>Curious by nature.<br />Front-End by craft.</>}
+        />
         <div className="about-copy">
           <p>
-            I&apos;m a frontend UI developer and React developer based in Madhapur, Hyderabad. I enjoy
-            building responsive web applications that feel clear, useful, and easy to navigate.
+            I&apos;m a Front-End UI &amp; React Developer based in Madhapur, Hyderabad. I specialize in turning ideas into clean, responsive, and accessible web interfaces that feel fast and intuitive across every screen size.
           </p>
           <p>
-            With a foundation in React, JavaScript, and REST APIs, I like taking an idea from
-            its first sketch to a polished, working interface. I&apos;m a quick learner who is
-            always exploring better ways to build for people.
+            With hands-on skills in React.js, Redux, JavaScript (ES6+), TypeScript, Axios, and REST APIs—plus supporting experience with Node.js, Express.js, and MongoDB—I build maintainable components and connect front-end experiences seamlessly to backend services.
           </p>
           <div className="about-facts">
-            <div><span className="fact-icon"><i className="bi bi-mortarboard" /></span><span><strong>B.Com (Honors)</strong><small>Ideal College of Arts &amp; Science</small></span></div>
-            <div><span className="fact-icon"><i className="bi bi-geo-alt" /></span><span><strong>Hyderabad, India</strong><small>Open to new opportunities</small></span></div>
+            <div>
+              <span className="fact-icon"><i className="bi bi-mortarboard" aria-hidden="true" /></span>
+              <span>
+                <strong>B.Com (Honors) · 2024</strong>
+                <small>Ideal College of Arts &amp; Science</small>
+              </span>
+            </div>
+            <div>
+              <span className="fact-icon"><i className="bi bi-geo-alt" aria-hidden="true" /></span>
+              <span>
+                <strong>{profile.location}</strong>
+                <small>Open to Front-End &amp; React roles</small>
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -262,9 +350,9 @@ function SkillsSection() {
     <section className="section section-skills" id="skills">
       <div className="container">
         <SectionHeading
-          eyebrow="What I work with"
-          title="A toolkit for good ideas."
-          description="The technologies and tools I use to bring web experiences to life."
+          eyebrow="Skills &amp; tools"
+          title="A toolkit for modern web UI."
+          description="The front-end technologies, API integrations, and developer tools I use to ship responsive React applications."
         />
         <div className="row g-4 skill-grid">
           {skillGroups.map((group) => (
@@ -299,10 +387,10 @@ function ProjectsSection() {
         <div className="projects-heading-row">
           <SectionHeading
             eyebrow="Selected work"
-            title="A few things I&apos;ve built."
-            description="A selection of projects made to solve everyday problems and explore better experiences."
+            title="A few things I've built."
+            description="Practical React projects focused on reusable UI components, state management, and REST API workflows."
           />
-          <span className="project-count"><span>03</span> projects</span>
+          <span className="project-count"><span>{projectCount}</span> projects</span>
         </div>
         <div className="row g-4 project-grid">
           {projects.map((project) => (
@@ -313,28 +401,44 @@ function ProjectsSection() {
                   <div className="project-illustration" aria-hidden="true">
                     <i className={`bi ${project.icon}`} />
                   </div>
-                  <span className="project-visual-label">Selected project</span>
+                  <span className="project-visual-label">Featured project</span>
                 </div>
                 <div className="project-body">
                   <h3>{project.title}</h3>
                   <p>{project.description}</p>
                   <div className="project-tags">
-                    {project.technologies.map((technology) => <span key={technology}>{technology}</span>)}
+                    {project.technologies.map((technology) => (
+                      <span key={technology}>{technology}</span>
+                    ))}
                   </div>
                   <div className="project-links">
                     {project.demoLink ? (
-                      <a href={project.demoLink} target="_blank" rel="noreferrer">
-                        Live demo <i className="bi bi-arrow-up-right" aria-hidden="true" />
+                      <a
+                        className="project-btn project-btn--primary"
+                        href={project.demoLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Live Demo <i className="bi bi-arrow-up-right" aria-hidden="true" />
                       </a>
                     ) : (
-                      <span className="project-link-unavailable">Demo coming soon</span>
+                      <span className="project-btn project-btn--disabled" aria-disabled="true">
+                        Demo soon
+                      </span>
                     )}
                     {project.repository ? (
-                      <a href={project.repository} target="_blank" rel="noreferrer">
-                        GitHub repo <i className="bi bi-github" aria-hidden="true" />
+                      <a
+                        className="project-btn project-btn--secondary"
+                        href={project.repository}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <i className="bi bi-github" aria-hidden="true" /> GitHub
                       </a>
                     ) : (
-                      <span className="project-link-unavailable">Repository coming soon</span>
+                      <span className="project-btn project-btn--disabled" aria-disabled="true">
+                        Repo soon
+                      </span>
                     )}
                   </div>
                 </div>
@@ -416,14 +520,15 @@ function ContactSection() {
       <div className="container contact-grid">
         <div className="contact-copy">
           <SectionHeading
-            eyebrow="Have a project in mind?"
-            title={<>Let&apos;s make<br />something great.</>}
-            description="Have an idea, an opportunity, or just want to say hello? My inbox is always open."
+            eyebrow="Get in touch"
+            title={<>Let&apos;s build<br />something great.</>}
+            description="Hiring for a Front-End UI or React Developer role, or want to collaborate on a project? My inbox is open."
           />
-          <a className="contact-email" href="mailto:gowthamvaddi143@gmail.com">
-            gowthamvaddi143@gmail.com <i className="bi bi-arrow-up-right" aria-hidden="true" />
+          <a className="contact-email" href={`mailto:${profile.email}`}>
+            {profile.email} <i className="bi bi-arrow-up-right" aria-hidden="true" />
           </a>
-          <a className="contact-phone" href="tel:+918179549120">+91 81795 49120</a>
+          <a className="contact-phone" href={profile.phoneHref}>{profile.phone}</a>
+          <SocialLinks className="contact-socials" />
         </div>
         <form className="contact-form" onSubmit={handleSubmit} noValidate>
           {submitted && (
@@ -434,7 +539,7 @@ function ContactSection() {
           {submitError && (
             <div className="alert alert-danger success-alert" role="alert">
               {submitError}{' '}
-              <a href="mailto:gowthamvaddi143@gmail.com">Email me directly</a>.
+              <a href={`mailto:${profile.email}`}>Email me directly</a>.
             </div>
           )}
           <div className="mb-4">
@@ -476,7 +581,7 @@ function ContactSection() {
               id="contact-message"
               name="message"
               rows="4"
-              placeholder="Tell me a little about what you have in mind..."
+              placeholder="Tell me a little about the role or project..."
               value={form.message}
               onChange={handleChange}
               aria-invalid={Boolean(errors.message)}
@@ -486,9 +591,9 @@ function ContactSection() {
           </div>
           <button className="btn btn-dark btn-lg primary-button submit-button" type="submit" disabled={isSending}>
             {isSending ? 'Sending...' : 'Send a message'}
-            <i className={`bi ${isSending ? 'bi-arrow-repeat' : 'bi-arrow-up-right'}`} aria-hidden="true" />
+            <i className={`bi ${isSending ? 'bi-arrow-repeat icon-spin' : 'bi-arrow-up-right'}`} aria-hidden="true" />
           </button>
-          <p className="form-note">Your message will be sent by email. I&apos;ll get back to you soon.</p>
+          <p className="form-note">Your message will be sent directly to my email. I&apos;ll get back to you soon.</p>
         </form>
       </div>
     </section>
@@ -499,10 +604,13 @@ function Footer() {
   return (
     <footer className="site-footer">
       <div className="container footer-inner">
-        <a className="footer-brand" href="#home">Gowtham<span>.</span></a>
-        <p>Designed &amp; built with care by Gowtham.</p>
+        <div className="footer-brand-group">
+          <a className="footer-brand" href="#home">{profile.shortName}<span>.</span></a>
+          <p>{profile.role}</p>
+        </div>
+        <SocialLinks className="footer-socials" />
         <div className="footer-meta">
-          <span>© {new Date().getFullYear()} All rights reserved.</span>
+          <span>© {new Date().getFullYear()} {profile.name}</span>
           <a href="#home">Back to top <i className="bi bi-arrow-up" aria-hidden="true" /></a>
         </div>
       </div>
@@ -513,8 +621,9 @@ function Footer() {
 function App() {
   return (
     <>
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <NavigationBar />
-      <main>
+      <main id="main-content">
         <HeroSection />
         <AboutSection />
         <SkillsSection />

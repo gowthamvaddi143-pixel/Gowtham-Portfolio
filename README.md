@@ -1,16 +1,46 @@
-# React + Vite
+# Vaddi Gowtham — Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Personal portfolio website for **Vaddi Gowtham**, a Front-End UI & React Developer based in Hyderabad, India.
 
-Currently, two official plugins are available:
+## Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19 & Vite 8
+- Bootstrap 5 & Bootstrap Icons
+- EmailJS (`@emailjs/browser`) for the contact form
+- Custom responsive CSS with accessible focus and reduced-motion support
 
-## React Compiler
+## Sections
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Hero** — Clear Front-End UI & React Developer introduction, core stack, resume download, and GitHub / LinkedIn / Email links
+- **About** — Concise overview, education, and availability
+- **Skills** — Front-End UI & React, Backend & APIs, and developer tools
+- **Projects** — Clean cards with tech stack tags, Live Demo, and GitHub repository actions
+- **Contact** — Validated EmailJS contact form alongside direct email, phone, and social links
 
-## Expanding the ESLint configuration
+## Getting Started
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm install
+npm run dev
+```
+
+## Environment Variables
+
+Copy `.env.example` to `.env.local` in the project root and set your EmailJS public key:
+
+```env
+VITE_EMAILJS_PUBLIC_KEY=your_public_key_here
+```
+
+## Scripts
+
+- `npm run dev` — Start the local Vite development server
+- `npm run build` — Build for production into `dist/`
+- `npm run preview` — Preview the production build locally
+- `npm run lint` — Run ESLint across the project
+
+## Customization Notes
+
+- Update `profile.linkedin` in `src/App.jsx` with your personal LinkedIn profile URL.
+- Add `demoLink` URLs to entries in the `projects` array in `src/App.jsx` as each project is deployed.
+- Update `public/GOWTHAM_RESUME (3).pdf` whenever your resume changes.
